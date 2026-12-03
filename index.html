@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Porras del laboratorio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Fraunces:opsz,wght@9..144,600..700&display=swap">
+<style>
+/* VOICE: fiesta de laboratorio: desenfadada, pero hecha con cuidado
+   IDEA: el marcador de las porras pegado en la puerta del laboratorio, con los colores de la muceta de Ciencias
+   PICTURE: cuenta atrás grande en fichas y una línea de tiempo con cada apuesta clavada en su fecha
+   COLOUR and TYPE: turquesa de muceta dominante, tinta verde profunda, oro de borla como acento; Fraunces para títulos y nombres, Figtree para el resto
+   LAYOUT: banda turquesa con pestañas, título y marcador; línea de tiempo; tabla; menú de edición lateral */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#061a1c);--ink:light-dark(#0b2427,#e4f1f1);--mute:light-dark(#4f6a6c,#94acae);
+--line:light-dark(#d2e2e2,#1c3a3d);--card:light-dark(#f2f8f8,#0b2528);--tq:light-dark(#0a777d,#0b555b);
+--tq2:light-dark(#0a777d,#4fd1d0);--off:light-dark(#a3b3b4,#4c6466);--tile:light-dark(#ffffff,#0a3034);
+--soft:light-dark(#e4ecec,#173033);--red:light-dark(#b3261e,#ff8a80);--gold:#f5b700;--gink:#2a1f00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.fig{position:relative;min-height:160px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+h1,h2,h3,.name{font-family:Fraunces,Georgia,serif;font-weight:650;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(24px,2.6vw,28px)}
+h3{font-size:20px}
+.lead{margin:8px 0 18px;color:var(--mute);max-width:70ch}
+
+.hero{background:var(--tq);color:#fff;padding-top:clamp(18px,2.4vw,32px)}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:clamp(20px,3vw,36px)}
+.tabs{display:flex;gap:8px;overflow-x:auto;flex:1;padding:3px;scrollbar-width:none}
+.tab{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;color:#fff;text-decoration:none;font-weight:600;font-size:15px;box-shadow:inset 0 0 0 1.5px #ffffff66;white-space:nowrap}
+.tab[aria-current=page]{background:var(--tile);color:var(--ink);box-shadow:none}
+.ebtn{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--gold);color:var(--gink);font:700 15px Figtree,system-ui,sans-serif;cursor:pointer}
+.hero h1{font-size:clamp(32px,4.6vw,50px)}
+.meta{margin:10px 0 0;color:#ffffffd9}
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,56px);align-items:center;margin-top:clamp(24px,4vw,48px)}
+.board.solo{grid-template-columns:minmax(0,1fr)}
+.pill{display:inline-block;background:var(--gold);color:var(--gink);font-weight:700;font-size:14px;padding:4px 12px;border-radius:999px}
+.name{font-size:clamp(40px,6.5vw,72px);margin:14px 0 10px;overflow-wrap:anywhere}
+.sub{margin:0;font-size:17px;color:#ffffffe6}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1.2vw,14px)}
+.tile{background:var(--tile);color:var(--ink);border-radius:16px;padding:clamp(12px,2vw,22px) 4px;text-align:center;box-shadow:0 6px 0 #00000030}
+.tile b{display:flex;align-items:center;justify-content:center;height:clamp(34px,6.4vw,76px);font-weight:800;font-size:clamp(34px,6.4vw,76px);line-height:1;font-variant-numeric:tabular-nums}
+.tile b.w3{font-size:clamp(28px,5.2vw,62px)}
+.tile span{display:block;margin-top:6px;font-size:13px;color:var(--mute);font-weight:600}
+.cap{grid-column:1/-1;margin:6px 0 0;font-size:14px;color:#ffffffd9;text-align:center}
+
+.ej{margin:0;padding:14px max(5vw,16px);background:light-dark(#fff3c4,#2a2209);font-size:15px}
+.ej span{display:block;max-width:1240px;margin:0 auto}
+
+#tls text{font-family:Figtree,system-ui,sans-serif}
+#tls .ax{stroke-width:4;stroke-linecap:round}#tls .ax.p{stroke:var(--off)}#tls .ax.f{stroke:var(--tq2)}
+#tls .tk{fill:var(--mute);font-size:12px;font-weight:600}#tls .tkl{stroke:var(--off);stroke-width:1.5}
+#tls .st{stroke-width:1.5}#tls .pn{stroke:var(--bg);stroke-width:2}
+#tls rect{fill:var(--bg);stroke-width:1.5}#tls g text{fill:var(--ink);font-weight:600}
+#tls .vivo .pn{fill:var(--tq2)}#tls .vivo .st,#tls .vivo rect{stroke:var(--tq2)}
+#tls .cad .pn,#tls .fuera .pn,#tls .pos .pn{fill:var(--off)}
+#tls .cad .st,#tls .fuera .st,#tls .pos .st,#tls .pos rect,#tls .cad rect,#tls .fuera rect{stroke:var(--off)}
+#tls .cad rect,#tls .fuera rect{stroke-dasharray:4 3}#tls .cad text,#tls .fuera text{fill:var(--mute)}
+#tls .hoy .pn,#tls .lider .pn,#tls .gana .pn{fill:var(--gold)}
+#tls .hoy .st,#tls .lider .st,#tls .gana .st{stroke:var(--gold)}
+#tls .hoy rect,#tls .lider rect,#tls .gana rect{fill:var(--gold);stroke:var(--gold)}
+#tls .hoy text,#tls .lider text,#tls .gana text{fill:var(--gink)}
+#tls .now{stroke:var(--ink);stroke-width:2.5;stroke-linecap:round}
+#tls .def{fill:var(--gold);stroke:var(--gink);stroke-width:1.5}
+#tls .mk{fill:var(--ink);font-size:12px;font-weight:700}
+
+.alt{background:var(--card)}
+table{width:100%;border-collapse:collapse;margin-top:14px}
+th{font-size:13px;color:var(--mute);text-align:left;font-weight:600;padding:8px;border-bottom:1.5px solid var(--line)}
+td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nm{font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.when{white-space:nowrap}
+tr.cad .nm,tr.fuera .nm{text-decoration:line-through;color:var(--mute)}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.chip.vivo{color:var(--tq2);box-shadow:inset 0 0 0 1.5px var(--tq2)}
+.chip.hoy,.chip.lider,.chip.gana{background:var(--gold);color:var(--gink)}
+.chip.cad,.chip.fuera{background:var(--soft);color:var(--mute)}
+.empty{margin:14px 0 0;color:var(--mute)}
+.foot{background:var(--bg);color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+.foot p{margin:0 0 4px}
+
+.scrim{position:fixed;inset:0;background:#00000073;z-index:30}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);background:var(--bg);color:var(--ink);z-index:31;display:flex;flex-direction:column;box-shadow:-16px 0 48px #0000004d;animation:slide .22s ease-out}
+@keyframes slide{from{transform:translateX(28px);opacity:0}}
+.dtop{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--card)}
+.dtop h2{font-size:24px;margin-right:auto}
+.dirty{font-size:13px;font-weight:700;color:var(--gink);background:var(--gold);padding:3px 10px;border-radius:999px;white-space:nowrap}
+.dbody{overflow-y:auto;padding:0 18px 28px;flex:1;overscroll-behavior:contain}
+.ds{padding:20px 0;border-bottom:1px solid var(--line);display:grid;gap:12px}
+.ds form{display:grid;gap:12px}
+.bets{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.bet,.addrow{display:grid;grid-template-columns:minmax(0,1fr) 9.6em auto;gap:8px;align-items:center}
+.ds form.addrow{display:grid;gap:8px}
+label{display:grid;gap:6px;font-size:14px;font-weight:600}
+input,select{font:16px Figtree,system-ui,sans-serif;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--tq);color:#fff;font:700 16px Figtree,system-ui,sans-serif;cursor:pointer}
+.btn.gh{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.del{background:transparent;color:var(--red);border:1.5px solid currentColor}
+.btn.del[data-sure]{background:var(--red);color:var(--bg)}
+.x{min-width:44px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:grid;place-items:center;font:700 14px Figtree,system-ui,sans-serif;padding:0 10px}
+.x[data-sure]{background:var(--red);border-color:var(--red);color:var(--bg)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hint{margin:0;font-size:14px;color:var(--mute)}
+.dend{padding-top:20px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:600;z-index:40;max-width:calc(100% - 32px);margin:0;box-shadow:0 8px 24px #0004}
+
+@media(max-width:760px){.board{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack td:first-child{display:none}.stack td.nm{padding-inline-start:0;font-size:18px;margin-bottom:2px}.stack td.nm::before{content:none}}
+@media(prefers-reduced-motion:reduce){.drawer{animation:none}}
+.loading main,.loading #tiles,.loading #board>div:first-child{display:none}
+.net{margin:0;padding:14px max(5vw,16px);background:light-dark(#ffe2dc,#3a1512);font-size:15px}
+.net.demo{background:light-dark(#e1f2f2,#0d2e31)}
+.net span{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;max-width:1240px;margin:0 auto}
+.modal{position:fixed;inset:0;display:grid;place-items:center;z-index:35;padding:16px;background:#00000073}
+.kbox{background:var(--bg);color:var(--ink);border-radius:18px;padding:22px;width:min(380px,100%);display:grid;gap:14px;box-shadow:0 20px 60px #0006}
+.err{color:var(--red);font-weight:600;margin:0;min-height:1.4em;font-size:14px}
+</style>
+</head>
+<body class="loading">
+<header class="band hero">
+  <div class="wrap">
+    <div class="bar" id="bar">
+      <nav class="tabs" id="tabs" aria-label="Porras"></nav>
+      <button type="button" class="ebtn" id="ebtn" aria-label="Editar" hidden><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Editar</span></button>
+    </div>
+    <h1 id="h1">Porras del laboratorio</h1>
+    <p class="meta" id="meta">Cargando las apuestas…</p>
+    <div class="board" id="board">
+      <div>
+        <span class="pill" id="hk">Próxima apuesta en caer</span>
+        <p class="name" id="hn">—</p>
+        <p class="sub" id="hs"></p>
+      </div>
+      <div class="tiles" id="tiles" aria-hidden="true">
+        <div class="tile"><b id="td">–</b><span>días</span></div>
+        <div class="tile"><b id="th">–</b><span>horas</span></div>
+        <div class="tile"><b id="tm">–</b><span>min</span></div>
+        <div class="tile"><b id="ts">–</b><span>seg</span></div>
+        <p class="cap" id="tc"></p>
+      </div>
+    </div>
+  </div>
+</header>
+<p class="net" id="net" hidden><span><span id="nett"></span><button type="button" class="btn gh" id="retry" hidden>Reintentar</button></span></p>
+<p class="ej" id="ej" hidden><span>Esta porra es de ejemplo: cámbiala o bórrala desde «Editar».</span></p>
+<main>
+  <section class="band" id="tlsec">
+    <div class="wrap">
+      <h2>Cómo están repartidas las apuestas</h2>
+      <p class="lead">Cada nombre está clavado en el día que apostó. El tramo gris de la línea ya ha pasado; cuando se sepa la fecha oficial, aparece como un rombo dorado.</p>
+      <div class="fig" id="tl"><svg id="tls" role="img" aria-label="Línea de tiempo con las fechas apostadas"></svg></div>
+    </div>
+  </section>
+  <section class="band alt">
+    <div class="wrap">
+      <h2>Las apuestas, en orden</h2>
+      <div id="tbl">
+        <table class="stack">
+          <thead><tr><th class="num">#</th><th>Quién</th><th>Fecha</th><th class="num" id="thc">Faltan</th><th>Estado</th></tr></thead>
+          <tbody id="tb"></tbody>
+        </table>
+      </div>
+      <p class="empty" id="empty" hidden>Todavía no hay apuestas.</p>
+    </div>
+  </section>
+</main>
+<footer class="band foot">
+  <div class="wrap">
+    <p id="rule">Gana quien más se acerque a la fecha oficial; si hay empate, se comparte.</p>
+    <p>Las apuestas las apunta quien organiza la porra.</p>
+  </div>
+</footer>
+
+<div class="modal" id="kdlg" hidden>
+  <form class="kbox" id="kform" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="kh">
+    <h3 id="kh">Contraseña de edición</h3>
+    <p class="hint">Solo quien organiza las porras puede cambiarlas.</p>
+    <label>Contraseña<input id="kin" type="password" autocomplete="current-password"></label>
+    <p class="err" id="kerr" role="status"></p>
+    <div class="btns"><button class="btn">Entrar</button><button type="button" class="btn gh" id="kno">Cancelar</button></div>
+  </form>
+</div>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dh" hidden>
+  <div class="dtop"><h2 id="dh">Editar</h2><span class="dirty" id="dirty" hidden>Sin guardar</span><button type="button" class="btn" id="done">Cerrar</button></div>
+  <div class="dbody" id="dbody">
+    <section class="ds">
+      <h3>Apuestas · <span id="dpn"></span></h3>
+      <ul class="bets" id="bets"></ul>
+      <form class="addrow" id="fadd" autocomplete="off"><input id="an" maxlength="40" placeholder="Nombre" aria-label="Nombre de quien apuesta"><input id="af" type="date" aria-label="Fecha apostada"><button class="btn">Añadir</button></form>
+      <p class="hint">Si el nombre ya está apuntado, se cambia su fecha.</p>
+      <div class="btns"><button type="button" class="btn gh" id="qej">Quitar los ejemplos</button></div>
+    </section>
+    <section class="ds">
+      <h3 id="drh">Fecha oficial</h3>
+      <div class="two"><label>Día<input id="rf" type="date"></label><label>Hora<input id="rh" type="time"></label></div>
+      <div class="btns"><button type="button" class="btn gh" id="rq">Quitar la fecha</button></div>
+      <p class="hint">En cuanto la pongas, la cuenta atrás pasa a esa fecha y se ve quién va ganando.</p>
+    </section>
+    <section class="ds">
+      <h3>Esta porra</h3>
+      <label>Nombre de la pestaña<input id="pn" maxlength="40"></label>
+      <label>Pregunta del título<input id="pt" maxlength="90"></label>
+      <label>Qué se espera<input id="pe" maxlength="50" placeholder="la defensa"></label>
+      <p class="hint">Se usa en frases como «Fecha oficial de la defensa».</p>
+      <label>Regla<select id="rg"><option value="cercana">Gana la fecha más cercana</option><option value="sin">La más cercana sin pasarse</option></select></label>
+      <div class="btns"><button type="button" class="btn del" id="pdel">Borrar esta porra</button></div>
+      <p class="hint" id="pdelh">Tiene que quedar al menos una porra.</p>
+    </section>
+    <section class="ds">
+      <h3>Nueva porra</h3>
+      <form id="fnew" autocomplete="off">
+        <label>Tipo<select id="nt"><option value="tesis">Defensa de tesis</option><option value="paper">Paper aceptado</option><option value="bebe">Nacimiento de un bebé</option><option value="libre">Otro evento</option></select></label>
+        <label><span id="nxl">Quién defiende</span><input id="nx" maxlength="40"></label>
+        <div class="btns"><button class="btn">Crear porra</button></div>
+      </form>
+    </section>
+    <div class="btns dend"><button type="button" class="btn gh" id="discard" disabled>Descartar los cambios</button></div>
+  </div>
+</aside>
+<p class="toast" id="toast" role="status" hidden></p>
+
+<script>
+{
+// ▼▼▼ Pega aquí la dirección de tu script de Google (la que acaba en /exec) ▼▼▼
+const API='https://script.google.com/macros/s/AKfycbxinxFjvFLCOHwbepgbG3njoelH5vDJuIvcT5UA_HNCFeuMTOsd6DN1lORMvGCo0sn_/exec';
+// ▲▲▲ Nada más que tocar ▲▲▲
+
+const $=s=>document.querySelector(s);
+const DAY=864e5;
+const ON=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API.trim());
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isD=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v);
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const p2=n=>String(n).padStart(2,'0');
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const dayDiff=(a,b)=>Math.round((pd(a)-pd(b))/DAY);
+const pl=(n,a,b)=>n===1?a:b;
+const join=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' y '+a[a.length-1];
+const str=(v,n)=>typeof v==='string'?v.trim().replace(/\s+/g,' ').slice(0,n):'';
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const de=e=>/^el\s/i.test(e)?'del '+e.slice(3):'de '+e;
+const bare=e=>e.replace(/^(el|la|los|las)\s+/i,'');
+const slug=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30)||'nueva';
+const clone=o=>JSON.parse(JSON.stringify(o));
+const fmt=new Intl.DateTimeFormat('es-ES',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const mf=new Intl.DateTimeFormat('es-ES',{month:'short'});
+const CH={vivo:'En juego',hoy:'Es hoy',cad:'Caducada',lider:'Va ganando',gana:'Gana',pos:'',fuera:'Se pasó'};
+const XSVG='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const TPL={tesis:{l:'Quién defiende',f:x=>({nombre:'Tesis de '+x,titulo:`¿Cuándo defiende ${x}?`,evento:'la defensa'})},
+  paper:{l:'De quién es el paper',f:x=>({nombre:'Paper de '+x,titulo:`¿Cuándo aceptan el paper de ${x}?`,evento:'la aceptación'})},
+  bebe:{l:'De quién es el bebé',f:x=>({nombre:'Bebé de '+x,titulo:`¿Cuándo nace el bebé de ${x}?`,evento:'el nacimiento'})},
+  libre:{l:'Qué evento (p. ej. «la mudanza del laboratorio»)',f:x=>({nombre:cap(x),titulo:`¿Cuándo será ${x}?`,evento:x})}};
+const DEMO={porras:[{id:'porra-tesis-pablo',nombre:'Tesis de Pablo',titulo:'¿Cuándo defiende Pablo?',evento:'la defensa',ejemplo:true,predicciones:[{nombre:'Dani',fecha:'2026-11-27',ej:true},{nombre:'Lucía',fecha:'2027-02-18',ej:true},{nombre:'Marta',fecha:'2027-03-12',ej:true},{nombre:'Jorge',fecha:'2027-04-23',ej:true},{nombre:'Irene',fecha:'2027-06-30',ej:true}]},
+  {id:'porra-paper-laura',nombre:'Paper de Laura',titulo:'¿Cuándo aceptan el paper de Laura?',evento:'la aceptación',regla:'sin',ejemplo:true,predicciones:[{nombre:'Pablo',fecha:'2027-01-20',ej:true},{nombre:'Marta',fecha:'2027-02-02',ej:true}]}]};
+
+function clean(p,k){
+  const P=Array.isArray(p.predicciones)?p.predicciones:[];
+  return{id:typeof p.id==='string'&&/^porra-[a-z0-9-]{1,40}$/.test(p.id)?p.id:'porra-'+(k+1),
+    nombre:str(p.nombre,40)||'Porra '+(k+1),titulo:str(p.titulo,90)||'¿Cuándo será?',evento:str(p.evento,50)||'el gran día',
+    regla:p.regla==='sin'?'sin':'cercana',ejemplo:!!p.ejemplo,
+    real:p.real&&isD(p.real.fecha)?{fecha:p.real.fecha,hora:/^\d{2}:\d{2}$/.test(p.real.hora||'')?p.real.hora:''}:null,
+    predicciones:P.filter(b=>b&&str(b.nombre,40)&&isD(b.fecha)).map(b=>b.ej?{nombre:str(b.nombre,40),fecha:b.fecha,ej:true}:{nombre:str(b.nombre,40),fecha:b.fecha})};
+}
+function normalize(s){
+  const a=s&&Array.isArray(s.porras)?s.porras:[];
+  const seen=new Set(),porras=a.filter(p=>p&&typeof p==='object').map(clean).map(p=>{while(seen.has(p.id))p.id+='-b';seen.add(p.id);return p});
+  if(!porras.length)porras.push(clean({id:'porra-tesis',nombre:'Tesis',titulo:'¿Cuándo es la defensa?',evento:'la defensa'},0));
+  return{porras};
+}
+let SAVED=normalize(ON?{}:DEMO),S=clone(SAVED),ACT='',H={},LIST=[],lastKey='',lastW=0,dirty=false,tt=null,VER=1,KEY='',LOADED=false,loadedAt=0;
+try{KEY=sessionStorage.getItem('porras-clave')||''}catch(e){}
+
+const cur=()=>S.porras.find(p=>p.id===ACT)||S.porras[0];
+const realDT=p=>{if(!p.real)return null;const d=pd(p.real.fecha);if(p.real.hora){const[h,m]=p.real.hora.split(':').map(Number);d.setHours(h,m)}return d};
+const realPast=p=>!!p.real&&Date.now()>=+realDT(p);
+const diffTxt=d=>{const a=Math.abs(d);return d===0?'Exacta':`${a} ${pl(a,'día','días')} ${d<0?'antes':'después'}`};
+const left=ms=>{ms=Math.max(0,ms);const d=Math.floor(ms/DAY),h=Math.floor(ms%DAY/36e5),m=Math.floor(ms%36e5/6e4);return d?`${d} d ${h} h`:h?`${h} h ${m} min`:`${m} min`};
+const ruleTxt=p=>p.regla==='sin'?'la más cercana sin pasarse':'la más cercana';
+const keyNow=()=>{const p=cur();return todayStr()+(realPast(p)?'1':'0')+p.id};
+
+function list(p){
+  const t=todayStr(),P=p.predicciones.map((b,i)=>({...b,i}));
+  if(p.real){
+    const past=realPast(p),sin=p.regla==='sin';
+    P.forEach(b=>{b.d=dayDiff(b.fecha,p.real.fecha);b.ok=!sin||b.d<=0});
+    const ok=P.filter(b=>b.ok).sort((a,b)=>Math.abs(a.d)-Math.abs(b.d)||a.d-b.d);
+    const best=ok.length?Math.abs(ok[0].d):-1;
+    ok.forEach(b=>{b.pos=1+ok.filter(q=>Math.abs(q.d)<Math.abs(b.d)).length;b.st=Math.abs(b.d)===best?(past?'gana':'lider'):'pos'});
+    const bad=P.filter(b=>!b.ok).sort((a,b)=>a.d-b.d);bad.forEach(b=>{b.st='fuera';b.pos=null});
+    return ok.concat(bad);
+  }
+  P.forEach(b=>{b.st=b.fecha<t?'cad':b.fecha===t?'hoy':'vivo'});
+  const alive=P.filter(b=>b.st!=='cad').sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  const cad=P.filter(b=>b.st==='cad').sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  alive.forEach(b=>{b.pos=1+alive.filter(q=>q.fecha<b.fecha).length});cad.forEach(b=>{b.pos=null});
+  return alive.concat(cad);
+}
+
+function heroInfo(p,L){
+  const E=p.evento,N=L.length;
+  if(!N)return{k:'Porra nueva',n:'Sin apuestas todavía',s:'Pulsa «Editar» para apuntar la primera.'};
+  if(p.real){
+    const R=realDT(p),past=realPast(p),w=L.filter(b=>b.st==='gana'||b.st==='lider'),names=join(w.map(b=>b.nombre));
+    const when=fmt.format(pd(p.real.fecha))+(p.real.hora?' · '+p.real.hora:'');
+    const a=w.length?Math.abs(w[0].d):0;
+    const how=!w.length?'Nadie cumple la regla.':a===0?(w.length>1?'Clavaron el día exacto.':'Clavó el día exacto.'):`A ${a} ${pl(a,'día','días')} de la fecha oficial.`;
+    if(past)return{k:cap(E)+' fue el '+when,n:w.length?(w.length>1?'Ganan ':'Gana ')+names:'Sin ganador',s:how,from:+R,c:'desde '+E};
+    return{k:'Fecha '+de(E)+': '+when,n:w.length?'Va ganando '+names:'Nadie va ganando',s:how,to:+R,c:'para '+E};
+  }
+  const alive=L.filter(b=>b.st!=='cad');
+  if(!alive.length)return{k:'Todas las fechas han pasado',n:'Sin fecha todavía',s:`Cuando se sepa la fecha ${de(E)}, gana ${ruleTxt(p)}.`};
+  const f=alive[0].fecha,nx=alive.filter(b=>b.fecha===f),names=join(nx.map(b=>b.nombre));
+  const rest=`siguen en juego ${alive.length} de ${N}`;
+  if(nx[0].st==='hoy')return{k:'Hoy es su día',n:names,s:`Si ${E} es hoy, gana${nx.length>1?'n':''} la porra · ${rest}`,to:+pd(f)+DAY,c:'hasta que acabe el día'};
+  return{k:'Próxima apuesta en caer',n:names,s:fmt.format(pd(f))+' · '+rest,to:+pd(f),c:'para su fecha'};
+}
+
+function rowHtml(p,b){
+  let c;
+  if(p.real)c=esc(diffTxt(b.d));
+  else if(b.st==='vivo')c=`<span data-c="${esc(b.fecha)}">${esc(left(+pd(b.fecha)-Date.now()))}</span>`;
+  else if(b.st==='hoy')c='Hoy';
+  else{const n=dayDiff(todayStr(),b.fecha);c=`Hace ${n} ${pl(n,'día','días')}`}
+  return `<tr class="${b.st}"><td class="num" data-l="#">${b.pos==null?'—':b.pos}</td><td class="nm" data-l="Quién">${esc(b.nombre)}</td><td class="when" data-l="Fecha">${esc(fmt.format(pd(b.fecha)))}</td><td class="num" data-l="${p.real?'Diferencia':'Faltan'}">${c}</td><td data-l="Estado">${CH[b.st]?`<span class="chip ${b.st}">${CH[b.st]}</span>`:''}</td></tr>`;
+}
+
+const cv=document.createElement('canvas').getContext('2d');
+function drawTL(){
+  const p=cur(),svg=$('#tls'),fig=$('#tl'),W=svg.clientWidth;lastW=W;
+  if(!W||!LIST.length){svg.innerHTML='';return}
+  const now=Date.now(),R0=realDT(p);
+  const vals=LIST.map(b=>+pd(b.fecha)).concat(now,R0?+R0:now);
+  let a=Math.min(...vals),b=Math.max(...vals);
+  const span=Math.max(b-a,60*DAY),mid=(a+b)/2;a=mid-span*.54;b=mid+span*.54;
+  const L=14,R=W-14,x=v=>L+(v-a)/(b-a)*(R-L),fs=W<520?12:13;
+  cv.font=`600 ${fs}px Figtree, system-ui, sans-serif`;
+  const it=LIST.map(q=>{const t=q.nombre.length>18?q.nombre.slice(0,17)+'…':q.nombre;return{q,t,x:x(+pd(q.fecha)),w:Math.ceil(cv.measureText(t).width)+22}}).sort((u,v)=>u.x-v.x);
+  const ends=[];
+  for(const o of it){o.c=Math.min(Math.max(o.x,o.w/2+2),W-o.w/2-2);const l=o.c-o.w/2;let k=0;while(ends[k]!=null&&ends[k]>l-6)k++;ends[k]=l+o.w;o.k=k}
+  const n=Math.max(1,ends.length),ay=8+n*34+24,hh=ay+56;
+  if(fig.style.height!==hh+'px')fig.style.height=hh+'px';
+  const xn=Math.max(L,Math.min(R,x(now)));
+  let g=`<line class="ax p" x1="${L}" y1="${ay}" x2="${xn}" y2="${ay}"/><line class="ax f" x1="${xn}" y1="${ay}" x2="${R}" y2="${ay}"/>`;
+  const s0=new Date(a),ms=[];let m=new Date(s0.getFullYear(),s0.getMonth()+1,1);
+  while(+m<=b){ms.push(m);m=new Date(m.getFullYear(),m.getMonth()+1,1)}
+  const step=Math.max(1,Math.ceil(ms.length*(W<520?42:52)/(R-L)));
+  ms.forEach((d,i)=>{if(i%step)return;const X=x(+d);let t=mf.format(d).replace('.','');if(d.getMonth()===0||i===0)t+=' ’'+String(d.getFullYear()).slice(2);
+    g+=`<line class="tkl" x1="${X}" y1="${ay+6}" x2="${X}" y2="${ay+12}"/><text class="tk" x="${Math.min(Math.max(X,26),W-26)}" y="${ay+27}" text-anchor="middle">${esc(t)}</text>`});
+  for(const o of it){const by=ay-50-o.k*34;g+=`<g class="${o.q.st}"><line class="st" x1="${o.x}" y1="${ay-6}" x2="${o.x}" y2="${by+26}"/><circle class="pn" cx="${o.x}" cy="${ay}" r="6"/></g>`}
+  g+=`<line class="now" x1="${xn}" y1="${ay-11}" x2="${xn}" y2="${ay+11}"/>`;
+  let mk=[{x:xn,t:'hoy'}];
+  if(R0){const xr=Math.max(L,Math.min(R,x(+R0)));g+=`<path class="def" d="M${xr} ${ay-9}L${xr+9} ${ay}L${xr} ${ay+9}L${xr-9} ${ay}Z"/>`;mk.push({x:xr,t:bare(p.evento).slice(0,24)})}
+  if(mk.length===2&&Math.abs(mk[0].x-mk[1].x)<10)mk=[{x:mk[0].x,t:'hoy · '+mk[1].t}];
+  const close=mk.length===2&&Math.abs(mk[0].x-mk[1].x)<90;
+  mk.sort((u,v)=>u.x-v.x).forEach((k,i)=>{const an=close?(i?'start':'end'):'middle',X=close?k.x+(i?-2:2):Math.min(Math.max(k.x,40),W-40);
+    g+=`<text class="mk" x="${X}" y="${ay+47}" text-anchor="${an}">${esc(k.t)}</text>`});
+  for(const o of it){const by=ay-50-o.k*34;g+=`<g class="${o.q.st}"><rect x="${o.c-o.w/2}" y="${by}" width="${o.w}" height="26" rx="13"/><text x="${o.c}" y="${by+17.5}" text-anchor="middle" font-size="${fs}">${esc(o.t)}</text></g>`}
+  svg.innerHTML=g;
+}
+
+function updateTimes(now){
+  if(H.to!=null||H.from!=null){const v=Math.max(0,H.to!=null?H.to-now:now-H.from),dd=Math.floor(v/DAY);
+    $('#td').textContent=dd;$('#td').classList.toggle('w3',dd>99);$('#th').textContent=p2(Math.floor(v%DAY/36e5));$('#tm').textContent=p2(Math.floor(v%36e5/6e4));$('#ts').textContent=p2(Math.floor(v%6e4/1e3))}
+  for(const c of document.querySelectorAll('#tb [data-c]'))c.textContent=left(+pd(c.dataset.c)-now);
+}
+
+function render(){
+  if(!LOADED)return;
+  document.body.classList.remove('loading');
+  const p=cur();ACT=p.id;lastKey=keyNow();
+  LIST=list(p);const N=LIST.length,many=S.porras.length>1;
+  $('#tabs').innerHTML=many?S.porras.map(q=>`<a class="tab" href="#${esc(q.id)}"${q.id===p.id?' aria-current="page"':''}>${esc(q.nombre)}</a>`).join(''):'';
+  $('#tabs').hidden=!many;$('#ebtn').hidden=false;$('#bar').hidden=false;
+  $('#h1').textContent=p.titulo;
+  $('#meta').textContent=`${N} ${pl(N,'apuesta','apuestas')} · gana ${ruleTxt(p)}`;
+  $('#ej').hidden=!p.ejemplo;
+  H={to:null,from:null,...heroInfo(p,LIST)};
+  $('#hk').textContent=H.k;$('#hn').textContent=H.n;$('#hs').textContent=H.s;$('#tc').textContent=H.c||'';
+  const solo=H.to==null&&H.from==null;$('#tiles').hidden=solo;$('#board').classList.toggle('solo',solo);
+  $('#tlsec').hidden=!N;$('#tbl').hidden=!N;$('#empty').hidden=!!N;
+  $('#thc').textContent=p.real?'Diferencia':'Faltan';
+  $('#tb').innerHTML=LIST.map(b=>rowHtml(p,b)).join('');
+  $('#rule').textContent=p.regla==='sin'?'Gana quien más se acerque a la fecha oficial sin pasarse de ella; si hay empate, se comparte.':'Gana quien más se acerque a la fecha oficial, antes o después; si hay empate, se comparte.';
+  drawTL();updateTimes(Date.now());
+}
+
+function toast(m,stay){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);if(!stay)tt=setTimeout(()=>{t.hidden=true},4000)}
+function net(m,retry,demo){$('#nett').textContent=m;$('#retry').hidden=!retry;$('#net').classList.toggle('demo',!!demo);$('#net').hidden=!m}
+
+// ---------- conexión con la hoja de Google ----------
+async function post(body){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),30000);
+  try{const r=await fetch(API,{method:'POST',body:JSON.stringify(body),signal:ctl.signal});return await r.json()}finally{clearTimeout(t)}}
+async function cargar(silent){
+  if(!ON)return;
+  if(!silent){net('');$('#meta').textContent='Cargando las apuestas…'}
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),25000);
+  try{
+    const r=await fetch(API,{signal:ctl.signal,cache:'no-store'});if(!r.ok)throw new Error(r.status);
+    const d=await r.json();if(!d||!Array.isArray(d.porras))throw new Error('formato');
+    if(dirty||isOpen())return;
+    VER=Number(d.version)||1;SAVED=normalize(d);S=clone(SAVED);LOADED=true;loadedAt=Date.now();readHash();render();
+  }catch(e){if(!silent&&!LOADED){$('#meta').textContent='No se han podido cargar las porras.';net('No hay conexión con la hoja de Google. Comprueba tu conexión o la dirección del script.',true)}}
+  finally{clearTimeout(t)}
+}
+async function pub(){
+  if(!ON){toast('Modo de prueba: los cambios no se guardan hasta que conectes la hoja de Google.');return}
+  toast('Guardando…',true);
+  try{
+    const d=await post({accion:'guardar',clave:KEY,version:VER,estado:S});
+    if(d.ok){VER=d.version;SAVED=clone(S);dirty=false;loadedAt=Date.now();toast('Guardado en la hoja de Google.')}
+    else if(d.error==='clave'){KEY='';try{sessionStorage.removeItem('porras-clave')}catch(e){}toast('La contraseña no vale. Tus cambios siguen aquí: abre «Editar», escríbela y vuelve a cerrar.',true)}
+    else if(d.error==='version')toast('Alguien ha guardado desde otro sitio mientras editabas. Recarga la página y repite tus cambios.',true);
+    else if(d.error==='sin-clave')toast('Antes de guardar, cambia la contraseña (CLAVE) en el script de Google.',true);
+    else toast('No se ha podido guardar. Abre «Editar» y vuelve a cerrar para reintentarlo.',true);
+  }catch(e){toast('Sin conexión con la hoja. Tus cambios siguen aquí: abre «Editar» y vuelve a cerrar para reintentarlo.',true)}
+}
+
+// ---------- pestañas ----------
+function go(id){ACT=id;try{localStorage.setItem('porra-activa',id)}catch(e){}if(location.hash.slice(1)!==id)location.hash=id;render();if(isOpen())fillDrawer()}
+function readHash(){const h=location.hash.slice(1);let a=S.porras.some(p=>p.id===h)?h:'';
+  if(!a){try{const l=localStorage.getItem('porra-activa');if(S.porras.some(p=>p.id===l))a=l}catch(e){}}ACT=a||S.porras[0].id}
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==ACT&&S.porras.some(p=>p.id===h))go(h)});
+
+// ---------- menú de edición ----------
+const isOpen=()=>!$('#drawer').hidden;
+function marks(){$('#dirty').hidden=!dirty;$('#discard').disabled=!dirty;$('#done').textContent=dirty?'Guardar y cerrar':'Cerrar'}
+function fillDrawer(){const p=cur();
+  $('#dpn').textContent=p.nombre;
+  $('#bets').innerHTML=p.predicciones.map((b,i)=>`<li class="bet"><input aria-label="Nombre" data-i="${i}" data-f="nombre" value="${esc(b.nombre)}" maxlength="40"><input type="date" aria-label="Fecha de ${esc(b.nombre)}" data-i="${i}" data-f="fecha" value="${esc(b.fecha)}"><button type="button" class="x" data-i="${i}" aria-label="Quitar a ${esc(b.nombre)}">${XSVG}</button></li>`).join('')||'<li class="hint">Aún no hay apuestas en esta porra.</li>';
+  $('#qej').hidden=!p.ejemplo;
+  $('#drh').textContent='Fecha oficial '+de(p.evento);
+  $('#rf').value=p.real?p.real.fecha:'';$('#rh').value=p.real?p.real.hora:'';
+  $('#pn').value=p.nombre;$('#pt').value=p.titulo;$('#pe').value=p.evento;$('#rg').value=p.regla;
+  $('#pdel').disabled=S.porras.length<2;$('#pdelh').hidden=S.porras.length>1;
+  marks();
+}
+function touch(){dirty=true;marks();render()}
+function openDrawer(){fillDrawer();$('#drawer').hidden=false;$('#scrim').hidden=false;document.body.style.overflow='hidden';$('#done').focus()}
+function closeDrawer(){if(!isOpen())return;$('#drawer').hidden=true;$('#scrim').hidden=true;document.body.style.overflow='';$('#ebtn').focus();if(dirty)pub()}
+function askKey(){$('#kdlg').hidden=false;$('#kerr').textContent='';$('#kin').value='';$('#kin').focus()}
+
+$('#ebtn').addEventListener('click',()=>{if(!LOADED)return;if(ON&&!KEY)askKey();else openDrawer()});
+$('#kform').addEventListener('submit',async e=>{e.preventDefault();const k=$('#kin').value;if(!k)return;$('#kerr').textContent='Comprobando…';
+  try{const d=await post({accion:'comprobar',clave:k});
+    if(d.ok){KEY=k;try{sessionStorage.setItem('porras-clave',k)}catch(err){}$('#kdlg').hidden=true;openDrawer()}
+    else $('#kerr').textContent=d.error==='sin-clave'?'Primero cambia la contraseña (CLAVE) en el script de Google.':'Contraseña incorrecta.'}
+  catch(err){$('#kerr').textContent='No hay conexión con la hoja de Google.'}});
+$('#kno').addEventListener('click',()=>{$('#kdlg').hidden=true;$('#ebtn').focus()});
+$('#retry').addEventListener('click',()=>cargar(false));
+$('#done').addEventListener('click',closeDrawer);
+$('#scrim').addEventListener('click',closeDrawer);
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#kdlg').hidden){$('#kdlg').hidden=true;$('#ebtn').focus()}else if(isOpen())closeDrawer()});
+$('#bets').addEventListener('change',e=>{const t=e.target,b=cur().predicciones[+t.dataset.i];if(!b||!t.dataset.f)return;
+  if(t.dataset.f==='nombre'){const v=str(t.value,40);if(!v){t.value=b.nombre;return}b.nombre=v;t.value=v}
+  else{if(!isD(t.value)){t.value=b.fecha;return}b.fecha=t.value}
+  delete b.ej;touch()});
+$('#bets').addEventListener('click',e=>{const x=e.target.closest('.x');if(!x)return;const p=cur(),i=+x.dataset.i,b=p.predicciones[i];if(!b)return;
+  if(x.dataset.sure){p.predicciones.splice(i,1);touch();fillDrawer();toast(`Quitada la apuesta de ${b.nombre}.`)}
+  else{x.dataset.sure='1';x.textContent='¿Quitar?';setTimeout(()=>{if(x.isConnected&&x.dataset.sure){delete x.dataset.sure;x.innerHTML=XSVG}},4000)}});
+$('#fadd').addEventListener('submit',e=>{e.preventDefault();const n=str($('#an').value,40),f=$('#af').value;
+  if(!n||!isD(f)){toast('Falta el nombre o la fecha.');return}
+  const p=cur(),ex=p.predicciones.find(b=>b.nombre.toLowerCase()===n.toLowerCase());
+  if(ex){ex.fecha=f;delete ex.ej}else p.predicciones.push({nombre:n,fecha:f});
+  $('#an').value='';$('#af').value='';touch();fillDrawer();$('#an').focus();toast(ex?`Cambiada la fecha de ${n}.`:`Apuntada la apuesta de ${n}.`)});
+$('#qej').addEventListener('click',()=>{const p=cur();p.predicciones=p.predicciones.filter(b=>!b.ej);p.ejemplo=false;touch();fillDrawer();toast('Ejemplos quitados.')});
+const setReal=()=>{const f=$('#rf').value,h=$('#rh').value;if(!isD(f))return;cur().real={fecha:f,hora:/^\d{2}:\d{2}$/.test(h)?h:''};touch()};
+$('#rf').addEventListener('change',setReal);$('#rh').addEventListener('change',setReal);
+$('#rq').addEventListener('click',()=>{const p=cur();if(!p.real)return;p.real=null;$('#rf').value='';$('#rh').value='';touch()});
+$('#pn').addEventListener('input',()=>{const v=str($('#pn').value,40);if(v){cur().nombre=v;$('#dpn').textContent=v;touch()}});
+$('#pt').addEventListener('input',()=>{const v=str($('#pt').value,90);if(v){cur().titulo=v;touch()}});
+$('#pe').addEventListener('input',()=>{const v=str($('#pe').value,50);if(v){cur().evento=v;$('#drh').textContent='Fecha oficial '+de(v);touch()}});
+$('#rg').addEventListener('change',()=>{cur().regla=$('#rg').value==='sin'?'sin':'cercana';touch()});
+$('#pdel').addEventListener('click',()=>{const b=$('#pdel');if(S.porras.length<2)return;
+  if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Pulsa otra vez para borrarla';setTimeout(()=>{delete b.dataset.sure;b.textContent='Borrar esta porra'},4000);return}
+  const p=cur();S.porras=S.porras.filter(q=>q!==p);delete b.dataset.sure;b.textContent='Borrar esta porra';touch();go(S.porras[0].id);toast(`Borrada la porra «${p.nombre}».`)});
+$('#nt').addEventListener('change',()=>{$('#nxl').textContent=(TPL[$('#nt').value]||TPL.libre).l});
+$('#fnew').addEventListener('submit',e=>{e.preventDefault();const x=str($('#nx').value,40),t=TPL[$('#nt').value]||TPL.libre;
+  if(!x){toast('Escribe de quién o de qué es la porra.');return}
+  const d=t.f(x),base='porra-'+slug(d.nombre);let id=base,k=2;while(S.porras.some(p=>p.id===id))id=base+'-'+k++;
+  S.porras.push(clean({...d,id,regla:'cercana',predicciones:[]},S.porras.length));$('#nx').value='';
+  touch();go(id);$('#dbody').scrollTop=0;$('#an').focus();toast(`Creada «${cur().nombre}». Apunta las apuestas.`)});
+$('#discard').addEventListener('click',()=>{S=clone(SAVED);dirty=false;if(!S.porras.some(p=>p.id===ACT))ACT=S.porras[0].id;render();fillDrawer();toast('Cambios descartados.')});
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ON&&LOADED&&!dirty&&!isOpen()&&Date.now()-loadedAt>60000)cargar(true)});
+
+setInterval(()=>{if(!LOADED)return;if(keyNow()!==lastKey)render();else updateTimes(Date.now())},1000);
+const ro=new ResizeObserver(()=>{if($('#tls').clientWidth!==lastW)drawTL()});ro.observe($('#tls'));
+if(document.fonts)document.fonts.ready.then(()=>drawTL(),()=>{});
+if(ON)cargar(false);
+else{LOADED=true;readHash();render();net('Modo de prueba: esta página aún no está conectada a la hoja de Google, así que los cambios no se guardan.',false,true)}
+}
+</script>
+</body>
+</html>
